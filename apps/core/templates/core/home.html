@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Fieldnotes — Ideas worth keeping{% endblock %}
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">A PERSONAL JOURNAL</p>
+    <h1>Ideas worth<br><em>keeping.</em></h1>
+    <p class="hero-copy">Notes on the things we notice, make, and learn. New writing, whenever there is something worth saying.</p>
+    <a class="button" href="{% url 'post_list' %}">Explore the journal <span aria-hidden="true">→</span></a>
+</section>
+<section class="section">
+    <div class="section-heading"><div><p class="eyebrow">FRESHLY WRITTEN</p><h2>Latest stories</h2></div><a href="{% url 'post_list' %}" class="arrow-link">All stories →</a></div>
+    {% if posts %}<div class="post-grid">
+        {% for post in posts %}<article class="post-card">
+            {% if post.featured_image %}<a class="post-image" href="{{ post.get_absolute_url }}"><img src="{{ post.featured_image.url }}" alt="{{ post.title }}"></a>{% else %}<a class="post-image image-placeholder" href="{{ post.get_absolute_url }}"><span>F.</span></a>{% endif %}
+            <div class="post-card-body">{% if post.category %}<a class="eyebrow category-label" href="{% url 'category_detail' post.category.slug %}">{{ post.category.name }}</a>{% endif %}
+                <h3><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3><p>{{ post.excerpt|default:post.body|striptags|truncatewords:24 }}</p>
+                <div class="byline">{{ post.author.get_full_name|default:post.author.username }} <span>·</span> {{ post.published_at|date:"M j, Y" }}</div>
+            </div>
+        </article>{% endfor %}
+    </div>{% else %}<div class="empty-state"><h3>The first story is on its way.</h3><p>Check back soon for something new to read.</p></div>{% endif %}
+</section>
+{% if categories %}<section class="section topic-strip"><div class="section-heading"><div><p class="eyebrow">BROWSE BY SUBJECT</p><h2>Topics</h2></div><a href="{% url 'category_list' %}" class="arrow-link">All topics →</a></div><div class="topic-list">{% for category in categories %}<a href="{% url 'category_detail' category.slug %}">{{ category.name }} <span>↗</span></a>{% endfor %}</div></section>{% endif %}
+<section class="newsletter-banner"><div><p class="eyebrow">THE OCCASIONAL LETTER</p><h2>Good writing, straight to your inbox.</h2><p>No noise. Just new stories and ideas worth sharing.</p></div><a class="button button-light" href="{% url 'subscribe' %}">Get the newsletter →</a></section>
+{% endblock %}

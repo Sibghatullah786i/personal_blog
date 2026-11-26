@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Analytics — Fieldnotes{% endblock %}
+{% block content %}<section class="form-page analytics-page"><p class="eyebrow">SITE OVERVIEW</p><h1>Analytics</h1><p class="muted">Simple totals for your publishing workflow.</p><div class="stat-grid">
+    <article><span>Visitor sessions</span><strong>{{ visitor_count }}</strong></article>
+    <article><span>Published posts</span><strong>{{ published_count }}</strong></article>
+    <article><span>Drafts</span><strong>{{ draft_count }}</strong></article>
+    <article><span>Scheduled</span><strong>{{ scheduled_count }}</strong></article>
+    <article><span>Comments to review</span><strong>{{ pending_comments }}</strong><a href="{% url 'pending_comments' %}">Open moderation →</a></article>
+    <article><span>Active subscribers</span><strong>{{ active_subscribers }}</strong></article>
+</div></section>{% endblock %}

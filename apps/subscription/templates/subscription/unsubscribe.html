@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Unsubscribe — Fieldnotes{% endblock %}
+{% block content %}<section class="form-page"><p class="eyebrow">NEWSLETTER PREFERENCES</p><h1>Unsubscribe?</h1><p>Stop new post emails for <strong>{{ subscriber.email }}</strong>?</p><form method="post">{% csrf_token %}<button class="button button-danger" type="submit">Unsubscribe</button> <a class="text-link" href="{% url 'home' %}">Keep me subscribed</a></form></section>{% endblock %}

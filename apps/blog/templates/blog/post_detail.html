@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} — Fieldnotes{% endblock %}
+{% block meta_description %}{{ post.excerpt|default:post.title }}{% endblock %}
+{% block content %}
+<article class="article">
+    <header class="article-header">{% if post.category %}<a class="eyebrow category-label" href="{% url 'category_detail' post.category.slug %}">{{ post.category.name }}</a>{% endif %}
+        <h1>{{ post.title }}</h1>{% if post.excerpt %}<p class="article-deck">{{ post.excerpt }}</p>{% endif %}
+        <div class="byline article-byline"><a href="{% url 'author_profile' post.author.username %}">{{ post.author.get_full_name|default:post.author.username }}</a><span>·</span>{{ post.published_at|date:"F j, Y" }}</div>
+        {% if user == post.author or user.is_staff %}<div class="editor-actions"><a href="{% url 'post_update' post.slug %}">Edit story</a><a href="{% url 'post_delete' post.slug %}">Delete</a></div>{% endif %}
+    </header>
+    {% if post.featured_image %}<img class="article-image" src="{{ post.featured_image.url }}" alt="{{ post.title }}">{% endif %}
+    <div class="article-body">{{ post.body|safe }}</div>
+    {% if post.tags.all %}<div class="tag-list">{% for tag in post.tags.all %}<a href="{% url 'tag_list' tag.slug %}">#{{ tag.name }}</a>{% endfor %}</div>{% endif %}
+</article>
+<section class="comments-section" id="comments"><p class="eyebrow">JOIN THE CONVERSATION</p><h2>Comments <span class="comment-count">{{ comments|length }}</span></h2>
+    {% for comment in comments %}<article class="comment"><div class="comment-meta"><strong>{{ comment.name }}</strong><time>{{ comment.created_at|date:"M j, Y" }}</time></div><p>{{ comment.body|linebreaksbr }}</p></article>{% empty %}<p class="muted">No comments yet. Be the first to share a thought.</p>{% endfor %}
+    <div class="comment-form"><h3>Leave a comment</h3><p class="muted">Your comment will appear after it has been reviewed.</p><form method="post" action="#comments">{% csrf_token %}{{ comment_form.as_p }}<button class="button" type="submit">Submit comment</button></form></div>
+</section>
+{% endblock %}

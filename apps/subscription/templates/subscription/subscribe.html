@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Newsletter — Fieldnotes{% endblock %}
+{% block content %}<section class="subscribe-page"><p class="eyebrow">THE OCCASIONAL LETTER</p><h1>A little more<br><em>Fieldnotes.</em></h1><p>New posts, thoughtful recommendations, and notes from behind the scenes. Only when we have something worth sending.</p><form method="post" class="subscribe-form">{% csrf_token %}{{ form.email }}{% if form.email.errors %}<div class="field-errors">{{ form.email.errors }}</div>{% endif %}<button class="button" type="submit">Subscribe</button></form><small>By subscribing, you agree to receive email updates. Unsubscribe any time.</small></section>{% endblock %}

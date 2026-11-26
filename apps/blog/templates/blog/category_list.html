@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Topics — Fieldnotes{% endblock %}
+{% block content %}<header class="page-heading"><p class="eyebrow">EXPLORE</p><h1>Topics</h1><p>Find stories by subject.</p></header><div class="topic-list topic-list-large">{% for category in categories %}<a href="{% url 'category_detail' category.slug %}"><span><strong>{{ category.name }}</strong>{% if category.description %}<small>{{ category.description }}</small>{% endif %}</span><span>↗</span></a>{% empty %}<p class="muted">Topics will appear here soon.</p>{% endfor %}</div>{% endblock %}

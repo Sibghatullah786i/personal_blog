@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ author.get_full_name|default:author.username }} — Fieldnotes{% endblock %}
+{% block content %}<section class="profile-page">
+    {% if profile.avatar %}<img class="avatar" src="{{ profile.avatar.url }}" alt="Portrait of {{ author.username }}">{% else %}<div class="avatar avatar-placeholder">{{ author.username|first|upper }}</div>{% endif %}
+    <p class="eyebrow">AUTHOR</p><h1>{{ author.get_full_name|default:author.username }}</h1>
+    {% if profile.bio %}<p class="profile-bio">{{ profile.bio|linebreaksbr }}</p>{% endif %}
+    {% if profile.website %}<a class="text-link" href="{{ profile.website }}" rel="me noopener">{{ profile.website }}</a>{% endif %}
+    {% if user == author %}<p><a class="button button-outline" href="{% url 'profile_edit' %}">Edit profile</a></p>{% endif %}
+    <div class="section-heading profile-stories"><div><p class="eyebrow">WRITING</p><h2>Published stories</h2></div></div>
+    <div class="post-grid">{% for post in author.blog_posts.all %}{% if post.is_public %}<article class="post-card"><div class="post-card-body"><h3><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3><p>{{ post.excerpt|default:post.body|striptags|truncatewords:20 }}</p><div class="byline">{{ post.published_at|date:"M j, Y" }}</div></div></article>{% endif %}{% empty %}<p class="muted">No published stories yet.</p>{% endfor %}</div>
+</section>{% endblock %}

@@ -1,0 +1,8 @@
+{{ post.title }}
+
+{{ post.excerpt }}
+
+Read the story: {{ site_url }}{{ post.get_absolute_url }}
+
+You received this because you subscribed to Fieldnotes.
+Unsubscribe: {{ site_url }}{% url 'unsubscribe' subscriber.token %}

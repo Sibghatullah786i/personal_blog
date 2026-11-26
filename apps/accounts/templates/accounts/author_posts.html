@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Stories by {{ author.get_full_name|default:author.username }} — Fieldnotes{% endblock %}
+{% block content %}<header class="page-heading"><p class="eyebrow">AUTHOR</p><h1>{{ author.get_full_name|default:author.username }}</h1></header><div class="post-grid">{% for post in posts %}<article class="post-card"><div class="post-card-body"><h2><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2><p>{{ post.excerpt|default:post.body|striptags|truncatewords:22 }}</p></div></article>{% empty %}<p class="muted">No published stories yet.</p>{% endfor %}</div>{% endblock %}

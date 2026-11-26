@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Create account — Fieldnotes{% endblock %}
+{% block content %}<section class="form-page"><p class="eyebrow">JOIN FIELDNOTES</p><h1>Create an account</h1><p class="muted">Set up your profile to write and manage your stories.</p><form method="post" class="site-form">{% csrf_token %}{{ form.as_p }}<button class="button" type="submit">Create account</button></form><p class="auth-links"><span>Already have an account?</span><a href="{% url 'login' %}">Log in</a></p></section>{% endblock %}
