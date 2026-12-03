@@ -8,7 +8,7 @@ if ENV_FILE.is_file():
     environ.Env.read_env(ENV_FILE)
 env = environ.Env()
 
-DEBUG = env.bool("DJANGO_DEBUG", default=True)
+DEBUG = env.bool("DJANGO_DEBUG", default=False)
 SECRET_KEY = env.str("DJANGO_SECRET_KEY", default=None)
 if not SECRET_KEY:
     if not DEBUG:
@@ -42,6 +42,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.accounts.middleware.LoginSessionTimeoutMiddleware",
+    "django.contrib.auth.middleware.LoginRequiredMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.analytics.middleware.VisitorCountMiddleware",
@@ -95,10 +97,43 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "post_list"
 LOGOUT_REDIRECT_URL = "home"
+LOGIN_SESSION_MAX_AGE = env.int("LOGIN_SESSION_MAX_AGE", default=30 * 60)
+if LOGIN_SESSION_MAX_AGE <= 0:
+    raise ImproperlyConfigured("LOGIN_SESSION_MAX_AGE must be a positive number of seconds.")
+SESSION_COOKIE_AGE = LOGIN_SESSION_MAX_AGE
+PASSWORD_RESET_OTP_TIMEOUT = env.int("PASSWORD_RESET_OTP_TIMEOUT", default=10 * 60)
+if not 5 * 60 <= PASSWORD_RESET_OTP_TIMEOUT <= 10 * 60:
+    raise ImproperlyConfigured("PASSWORD_RESET_OTP_TIMEOUT must be between 300 and 600 seconds.")
+PASSWORD_RESET_OTP_MAX_ATTEMPTS = env.int("PASSWORD_RESET_OTP_MAX_ATTEMPTS", default=5)
+PASSWORD_RESET_MAX_REQUESTS = env.int("PASSWORD_RESET_MAX_REQUESTS", default=3)
+PASSWORD_RESET_RATE_WINDOW = env.int("PASSWORD_RESET_RATE_WINDOW", default=60 * 60)
+PASSWORD_RESET_RESEND_COOLDOWN = env.int("PASSWORD_RESET_RESEND_COOLDOWN", default=60)
+REGISTRATION_OTP_TIMEOUT = env.int("REGISTRATION_OTP_TIMEOUT", default=10 * 60)
+REGISTRATION_OTP_MAX_ATTEMPTS = env.int("REGISTRATION_OTP_MAX_ATTEMPTS", default=5)
+REGISTRATION_OTP_MAX_REQUESTS = env.int("REGISTRATION_OTP_MAX_REQUESTS", default=3)
+REGISTRATION_OTP_RATE_WINDOW = env.int("REGISTRATION_OTP_RATE_WINDOW", default=60 * 60)
+REGISTRATION_OTP_RESEND_COOLDOWN = env.int(
+    "REGISTRATION_OTP_RESEND_COOLDOWN", default=60
+)
+if min(
+    PASSWORD_RESET_OTP_TIMEOUT,
+    PASSWORD_RESET_OTP_MAX_ATTEMPTS,
+    PASSWORD_RESET_MAX_REQUESTS,
+    PASSWORD_RESET_RATE_WINDOW,
+    PASSWORD_RESET_RESEND_COOLDOWN,
+    REGISTRATION_OTP_TIMEOUT,
+    REGISTRATION_OTP_MAX_ATTEMPTS,
+    REGISTRATION_OTP_MAX_REQUESTS,
+    REGISTRATION_OTP_RATE_WINDOW,
+    REGISTRATION_OTP_RESEND_COOLDOWN,
+) <= 0:
+    raise ImproperlyConfigured("OTP timeout and rate-limit settings must be positive.")
+if not 5 * 60 <= REGISTRATION_OTP_TIMEOUT <= 10 * 60:
+    raise ImproperlyConfigured("REGISTRATION_OTP_TIMEOUT must be between 300 and 600 seconds.")
 
 TAGGIT_CASE_INSENSITIVE = True
 EMAIL_BACKEND = env.str(
-    "EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"
+    "EMAIL_BACKEND", default="django.core.mail.backends.smtp.EmailBackend"
 )
 EMAIL_HOST = env.str("EMAIL_HOST", default="")
 EMAIL_PORT = env.int("EMAIL_PORT", default=587)
@@ -106,6 +141,8 @@ EMAIL_HOST_USER = env.str("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env.str("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 EMAIL_USE_SSL = env.bool("EMAIL_USE_SSL", default=False)
+if EMAIL_USE_TLS and EMAIL_USE_SSL:
+    raise ImproperlyConfigured("Use either EMAIL_USE_TLS or EMAIL_USE_SSL, not both.")
 DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="blog@example.com")
 BLOG_BASE_URL = env.str("BLOG_BASE_URL", default="http://localhost:8000").rstrip("/")
 SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=not DEBUG)

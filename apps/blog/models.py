@@ -4,6 +4,17 @@ from django.utils import timezone
 from django.utils.text import slugify
 from django_ckeditor_5.fields import CKEditor5Field
 from taggit.managers import TaggableManager
+import bleach
+
+
+POST_BODY_TAGS = {
+    "a", "blockquote", "br", "code", "em", "h2", "h3", "h4", "hr", "i",
+    "li", "ol", "p", "pre", "s", "strong", "u", "ul", "img",
+}
+POST_BODY_ATTRIBUTES = {
+    "a": ["href", "title"],
+    "img": ["src", "alt", "title", "width", "height"],
+}
 
 
 class Category(models.Model):
@@ -63,6 +74,14 @@ class Post(models.Model):
         indexes = [models.Index(fields=["status", "published_at"])]
 
     def save(self, *args, **kwargs):
+        self.body = bleach.clean(
+            self.body or "",
+            tags=POST_BODY_TAGS,
+            attributes=POST_BODY_ATTRIBUTES,
+            protocols={"http", "https", "mailto"},
+            strip=True,
+            strip_comments=True,
+        )
         if not self.slug:
             base_slug = slugify(self.title) or "post"
             slug = base_slug
@@ -84,3 +103,20 @@ class Post(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class PostNotification(models.Model):
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="notifications")
+    subscriber = models.ForeignKey(
+        "subscription.Subscriber", on_delete=models.CASCADE, related_name="notifications"
+    )
+    sent_at = models.DateTimeField(null=True, blank=True)
+    attempts = models.PositiveIntegerField(default=0)
+    last_error = models.TextField(blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["post", "subscriber"], name="unique_post_subscriber_notification"
+            )
+        ]

@@ -17,9 +17,12 @@ Including another URLconf
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.contrib.auth.decorators import login_not_required
 from django.contrib.auth import views as auth_views
 from django.contrib.sitemaps.views import sitemap
-from django.urls import include, path, reverse_lazy
+from django.urls import include, path
+from django.views.static import serve
+from apps.accounts import views as account_views
 from apps.blog.feeds import LatestPostsAtomFeed, LatestPostsFeed
 from apps.blog.sitemaps import PostSitemap
 from apps.core import views as core_views
@@ -35,34 +38,22 @@ urlpatterns = [
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path(
         "accounts/password-reset/",
-        auth_views.PasswordResetView.as_view(
-            template_name="registration/password_reset_form.html",
-            email_template_name="registration/password_reset_email.html",
-            subject_template_name="registration/password_reset_subject.txt",
-            success_url=reverse_lazy("password_reset_done"),
-        ),
+        account_views.password_reset_request,
         name="password_reset",
     ),
     path(
-        "accounts/password-reset/done/",
-        auth_views.PasswordResetDoneView.as_view(
-            template_name="registration/password_reset_done.html"
-        ),
+        "accounts/password-reset/verify/",
+        account_views.password_reset_verify,
         name="password_reset_done",
     ),
     path(
-        "accounts/reset/<uidb64>/<token>/",
-        auth_views.PasswordResetConfirmView.as_view(
-            template_name="registration/password_reset_confirm.html",
-            success_url=reverse_lazy("password_reset_complete"),
-        ),
+        "accounts/password-reset/reset/",
+        account_views.password_reset_confirm,
         name="password_reset_confirm",
     ),
     path(
-        "accounts/reset/complete/",
-        auth_views.PasswordResetCompleteView.as_view(
-            template_name="registration/password_reset_complete.html"
-        ),
+        "accounts/password-reset/complete/",
+        account_views.password_reset_complete,
         name="password_reset_complete",
     ),
     path("accounts/", include("apps.accounts.urls")),
@@ -70,11 +61,20 @@ urlpatterns = [
     path("blog/", include("apps.blog.urls")),
     path("comments/", include("apps.comments.urls")),
     path("subscriptions/", include("apps.subscription.urls")),
-    path("feed/rss/", LatestPostsFeed(), name="rss_feed"),
-    path("feed/atom/", LatestPostsAtomFeed(), name="atom_feed"),
-    path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="django.contrib.sitemaps.views.sitemap"),
+    path("feed/rss/", login_not_required(LatestPostsFeed()), name="rss_feed"),
+    path("feed/atom/", login_not_required(LatestPostsAtomFeed()), name="atom_feed"),
+    path(
+        "sitemap.xml",
+        login_not_required(sitemap),
+        {"sitemaps": sitemaps},
+        name="django.contrib.sitemaps.views.sitemap",
+    ),
     path("ckeditor5/", include("django_ckeditor_5.urls")),
 ]
 
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += static(
+        settings.MEDIA_URL,
+        document_root=settings.MEDIA_ROOT,
+        view=login_not_required(serve),
+    )

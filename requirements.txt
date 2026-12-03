@@ -1,5 +1,6 @@
-Django
-django-ckeditor-5
-django-taggit
-Pillow
-django-environ
+Django==6.0.2
+bleach==6.3.0
+django-ckeditor-5==0.2.20
+django-environ==0.14.0
+django-taggit==7.0.0
+Pillow==12.1.0

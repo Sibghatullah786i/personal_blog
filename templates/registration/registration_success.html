@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Email verified — Fieldnotes{% endblock %}
+{% block content %}
+<section class="form-page">
+    <p class="eyebrow">EMAIL VERIFIED</p>
+    <h1>Your account is ready</h1>
+    <p class="muted">Your email address has been verified and your account is active. You can now log in.</p>
+    <a class="button" href="{% url 'login' %}">Log in</a>
+</section>
+{% endblock %}

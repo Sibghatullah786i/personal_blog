@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ application_name }} email verification code</title>
+  </head>
+  <body style="margin:0;background:#f5f5f0;color:#28332c;font-family:Arial,sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:32px 12px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#fffefa;border:1px solid #e6e5de;border-radius:12px;">
+            <tr>
+              <td style="padding:36px 32px;">
+                <p style="margin:0 0 12px;color:#758078;font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;">{{ application_name }} account security</p>
+                <h1 style="margin:0 0 16px;font-family:Georgia,serif;font-size:30px;font-weight:normal;">Verify your email</h1>
+                <p style="margin:0 0 24px;color:#58615a;font-size:16px;line-height:1.6;">Use this one-time code to verify the email address on your new account:</p>
+                <p style="margin:0 0 24px;padding:18px;background:#eef0e9;border-radius:8px;color:#425b49;font-size:32px;font-weight:bold;letter-spacing:8px;text-align:center;">{{ code }}</p>
+                <p style="margin:0 0 16px;color:#58615a;font-size:14px;line-height:1.6;">This code expires in {{ expires_in_minutes }} minutes and can only be used once.</p>
+                <p style="margin:0;color:#758078;font-size:13px;line-height:1.6;">If you did not create this account, you can ignore this email.</p>
+              </td>
+            </tr>
+          </table>
+          <p style="margin:18px 0 0;color:#758078;font-size:12px;">{{ application_name }}</p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

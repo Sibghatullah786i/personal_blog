@@ -1,9 +1,10 @@
 from django import forms
-from .models import Subscriber
 
 
-class SubscribeForm(forms.ModelForm):
-    class Meta:
-        model = Subscriber
-        fields = ["email"]
-        widgets = {"email": forms.EmailInput(attrs={"placeholder": "you@example.com"})}
+class SubscribeForm(forms.Form):
+    email = forms.EmailField(
+        widget=forms.EmailInput(attrs={"placeholder": "you@example.com"})
+    )
+
+    def clean_email(self):
+        return self.cleaned_data["email"].strip().lower()

@@ -1,16 +1,17 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_not_required, login_required
 from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.decorators import method_decorator
 from django.views.generic import ListView
 from .forms import PostForm
 from .models import Category, Post
 from apps.comments.forms import CommentForm
-from .services import notify_subscribers
 
 
+@method_decorator(login_not_required, name="dispatch")
 class PostListView(ListView):
     model = Post
     template_name = "blog/post_list.html"
@@ -29,6 +30,7 @@ class PostListView(ListView):
         return context
 
 
+@login_not_required
 def post_detail(request, slug):
     post = get_object_or_404(Post.objects.select_related("author", "category"), slug=slug)
     if not post.is_public and not (request.user.is_authenticated and (request.user.is_staff or request.user == post.author)):
@@ -51,21 +53,25 @@ def post_detail(request, slug):
     return render(request, "blog/post_detail.html", {"post": post, "comments": comments, "comment_form": form})
 
 
+@login_not_required
 def category_list(request):
     return render(request, "blog/category_list.html", {"categories": Category.objects.all()})
 
 
+@login_not_required
 def category_detail(request, slug):
     category = get_object_or_404(Category, slug=slug)
     posts = Post.published.filter(category=category).select_related("author")
     return render(request, "blog/category_detail.html", {"category": category, "posts": posts})
 
 
+@login_not_required
 def tag_list(request, tag):
     posts = Post.published.filter(tags__slug=tag).select_related("author", "category")
     return render(request, "blog/tag_list.html", {"tag": tag, "posts": posts})
 
 
+@login_not_required
 def search(request):
     query = request.GET.get("q", "").strip()
     posts = Post.published.none()
@@ -85,12 +91,6 @@ def _save_post(request, post=None):
             post.author = request.user
         post.save()
         form.save_m2m()
-        if (
-            post.status == Post.Status.PUBLISHED
-            and post.published_at <= timezone.now()
-            and post.notifications_sent_at is None
-        ):
-            notify_subscribers(post)
         messages.success(request, "Post saved.")
         return redirect(post.get_absolute_url() if post.is_public else "post_list")
     template = "blog/post_create.html" if is_new else "blog/post_update.html"

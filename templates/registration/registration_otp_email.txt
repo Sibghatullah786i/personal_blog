@@ -1,0 +1,9 @@
+{{ application_name }} email verification code
+
+Use this one-time code to verify the email address on your new account:
+
+{{ code }}
+
+This code expires in {{ expires_in_minutes }} minutes and can only be used once.
+
+If you did not create this account, you can ignore this email.
